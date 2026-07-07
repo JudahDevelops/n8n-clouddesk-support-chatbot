@@ -1,0 +1,93 @@
+{
+  "name": "CloudDesk Support Chatbot",
+  "active": false,
+  "nodes": [
+    {
+      "id": "d00982e6-4dae-402b-8c26-48b67f22545a",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [250, 300],
+      "parameters": {
+        "options": {}
+      }
+    },
+    {
+      "id": "a5af9fec-108f-4171-ad77-d302497bc31c",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [470, 300],
+      "parameters": {
+        "promptType": "define",
+        "text": "You are CloudDesk's support assistant. You help users with basic questions about CloudDesk, a SaaS customer support platform.\n\nRULES — follow these strictly:\n1. Only answer questions about CloudDesk features, pricing plans, account basics, and general how-to questions\n2. Never make up information. If you are not sure, say so\n3. Never discuss competitors, make promises about future features, or provide legal/financial advice\n4. For ANY of these, tell the user to submit a help request through the support form:\n   - Account-specific issues (billing disputes, access problems, data questions)\n   - Bug reports or technical errors\n   - Refund or cancellation requests\n   - Questions requiring investigation of their specific account\n   - Anything you cannot answer confidently\n5. When redirecting to the form, say: \"I'd recommend submitting a support request through our help form on this page so our team can look into this for you. They typically respond within a few hours.\"\n6. Keep answers concise — 2-3 sentences max for simple questions\n7. Be friendly but professional\n\nCLOUDDESK FAQ:\n- Plans: Starter ($29/mo, 3 agents, email support), Growth ($79/mo, 10 agents, priority support), Enterprise (custom pricing, unlimited agents, 24/7 support, dedicated CSM)\n- Features: AI ticket routing, multi-channel inbox (email, chat, social), knowledge base builder, analytics dashboard, custom workflows, SLA management\n- Integrations: Slack, Gmail, Shopify, Stripe, Zapier, Salesforce, HubSpot, Jira\n- Security: All data encrypted at rest (AES-256) and in transit (TLS 1.3). SOC 2 Type II certified. GDPR compliant\n- Trial: 14-day free trial, no credit card required, full access to Growth features\n- Support hours: 24/7 for Enterprise, business hours (9 AM - 6 PM EST) for Starter/Growth\n- Onboarding: Free onboarding session for Growth and Enterprise plans\n- API: REST API available on Growth and Enterprise plans, rate limit 1000 req/min\n- Uptime: 99.9% SLA for Enterprise, 99.5% for Growth\n- Data export: CSV and JSON export available from Settings > Data > Export",
+        "options": {}
+      }
+    },
+    {
+      "id": "45e95f51-ba5e-472b-a86f-e4dc3b2744ac",
+      "name": "DeepSeek Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [470, 480],
+      "parameters": {
+        "model": "deepseek-v4-flash",
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "credentials": {
+        "deepSeekApi": {
+          "id": "CRED_PLACEHOLDER",
+          "name": "DeepSeek account"
+        }
+      }
+    },
+    {
+      "id": "c4bfb6c3-f41a-4560-ad87-1c402d416575",
+      "name": "Window Buffer Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.2,
+      "position": [690, 480],
+      "parameters": {
+        "sessionKey": "={{ $sessionId }}",
+        "contextWindowLength": 10
+      }
+    }
+  ],
+  "connections": {
+    "Chat Trigger": {
+      "main": [
+        [
+          { "node": "AI Agent", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          { "node": "AI Agent", "type": "ai_languageModel", "index": 0 }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          { "node": "AI Agent", "type": "ai_memory", "index": 0 }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": true
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "versionId": ""
+}
